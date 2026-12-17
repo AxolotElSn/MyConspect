@@ -245,10 +245,7 @@
             // form.append(statusMessage);
             form.insertAdjacentElement('afterend', statusMessage); // метод добавляет элемент в заданную позицию относительно элемента к которому применяется
 
-            const request = new XMLHttpRequest();
-            request.open('POST', 'js/server.php');
 
-            request.setRequestHeader('Content-type', 'application/json'); // для json
             const formData = new FormData(form);
 
             const object = {};
@@ -256,24 +253,24 @@
                 object[key] = value;
             });
 
-            const json = JSON.stringify(object);
-
             // request.send(formData);
-            request.send(json);
-
-            request.addEventListener('load', () => {
-                if(request.status === 200) {
-                    console.log(request.response);
-
-                    showThanksModal(message.success);
-
-                    form.reset();
-                    statusMessage.remove();
-
-                } else {
-                    showThanksModal(message.fail);
-                }
+            fetch('js/server.php', {
+                method: "POST",
+                headers: {
+                    'Content-type': 'application/json'
+                },
+                body: JSON.stringify(object)
+            }).then(data => data.text())
+            .then(data => {
+            console.log(data);
+            showThanksModal(message.success);
+            statusMessage.remove();
+            }).catch(() => {
+                showThanksModal(message.fail);
+            }).finally(() => {
+                form.reset();
             })
+
         });
     }
 
@@ -302,9 +299,7 @@
         }, 4000);
     }
 
-    fetch('https://jsonplaceholder.typicode.com/posts/1')
-        .then(response => response.json())
-        .then(json => console.log(json));
+
 });
 
 
